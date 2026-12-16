@@ -58,6 +58,28 @@ const VALID_PERFORMATIVES = new Set<string>([
   "REFUSE",
 ]);
 
+// Only actor IDs are aliases. Never transform an artifact, version or path prefix.
+const aliases = new Map([
+  ["atlas", "locke"],
+  ["idg", "orran"],
+  ["forge", "ignis"],
+  ["vigil", "nashu"],
+]);
+const previous = new Map(Array.from(aliases, ([old, current]) => [current, old]));
+
+function contractPath(file: string): string {
+  if (fs.lstatSync(file, { throwIfNoEntry: false })) return file;
+  const edge = /^(.+?)-to-(.+)\.yaml$/.exec(path.basename(file));
+  if (!edge) return file;
+  const [, from = "", to = ""] = edge;
+  for (const ids of [aliases, previous]) {
+    const name = `${ids.get(from) ?? from}-to-${ids.get(to) ?? to}.yaml`;
+    const candidate = path.join(path.dirname(file), name);
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return file;
+}
+
 interface RawContract {
   from?: string;
   to?: string;
@@ -70,6 +92,8 @@ interface RawContract {
 export interface EnvelopeBuildOptions {
   artifact: string;
   contract: string;
+  /** Set only when both verified packages support the renamed identities. */
+  canonicalIds?: boolean;
   performative: Performative;
   objective: string;
   messageId?: string;
@@ -146,7 +170,7 @@ export async function envelopeBuild(opts: EnvelopeBuildOptions): Promise<Envelop
 
   let contractRaw: RawContract;
   try {
-    const contractText = fs.readFileSync(opts.contract, "utf8");
+    const contractText = fs.readFileSync(contractPath(opts.contract), "utf8");
     contractRaw = parseYaml(contractText) as RawContract;
   } catch (err) {
     throw new EclError({
@@ -156,8 +180,9 @@ export async function envelopeBuild(opts: EnvelopeBuildOptions): Promise<Envelop
     });
   }
 
-  const fromEidolon = contractRaw.from ?? "";
-  const toEidolon = contractRaw.to ?? "";
+  const ids = opts.canonicalIds ? aliases : previous;
+  const fromEidolon = ids.get(contractRaw.from ?? "") ?? contractRaw.from ?? "";
+  const toEidolon = ids.get(contractRaw.to ?? "") ?? contractRaw.to ?? "";
   const edgeOrigin = contractRaw.edge_origin ?? "implicit";
   const kind = opts.kind !== undefined ? opts.kind : (contractRaw.artifacts?.[0]?.kind ?? "");
   const tokenBudget =

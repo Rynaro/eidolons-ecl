@@ -3,8 +3,8 @@
 ECL is the wire-format and hand-off contract every Eidolon emits and consumes
 when collaborating with another Eidolon. It is a plain-text standard plus a
 standalone bash conformance checker. The Eidolons nexus
-(`Rynaro/eidolons`) and every shipped Eidolon (ATLAS, SPECTRA, APIVR-Δ, IDG,
-FORGE, VIGIL) compose against this contract.
+(`Rynaro/eidolons`) and every shipped Eidolon (Locke, SPECTRA, APIVR-Δ, Orran,
+Ignis, Nashu) compose against this contract.
 
 - **Latest stable:** [ECL v2.0](spec/ecl-2.0.md) (also reachable as
   [`SPEC.md`](SPEC.md), the symlink to the latest stable spec).
@@ -39,8 +39,8 @@ This repo holds:
    performative enum, hand-off contract, context-delta record, and trace
    event. All `$id` URI path segments now resolve under `/v2.0.0/`.
 3. **Machine-readable hand-off contracts** in [`contracts/`](contracts/), one
-   YAML file per directed edge in the Eidolons hand-off graph (ATLAS→SPECTRA,
-   APIVR→VIGIL, etc.). These supersede the prose table in the nexus's
+   YAML file per directed edge in the Eidolons hand-off graph (Locke→SPECTRA,
+   APIVR→Nashu, etc.). These supersede the prose table in the nexus's
    `methodology/composition.md`.
 4. **A standalone bash conformance checker** in [`conformance/`](conformance/)
    that runs against any Eidolon-emitted artefact directory without needing
@@ -78,7 +78,7 @@ the migration window).
 ```bash
 bash /tmp/ecl/reference-sdk/bash/envelope-build.sh \
   --artifact ./my-scout-report.md \
-  --contract /tmp/ecl/contracts/atlas→spectra.yaml \
+  --contract /tmp/ecl/contracts/locke-to-spectra.yaml \
   --thread-id "$(uuidgen)" \
   --ise '{"assertion_grade":"self-attested","provenance":{"methodology_version":"atlas-1.4.2"}}' \
   > my-scout-report.envelope.json
@@ -87,6 +87,14 @@ bash /tmp/ecl/reference-sdk/bash/envelope-verify.sh \
   --artifact ./my-scout-report.md \
   --envelope ./my-scout-report.envelope.json
 ```
+
+The checker accepts both spellings of each renamed actor. Builders default to
+`atlas`, `idg`, `forge` and `vigil` for legacy or unknown releases. After
+verifying that both packages support `locke`, `orran`, `ignis` and `nashu`,
+pass `--canonical-ids` in Bash or `canonicalIds: true` in TypeScript. For A2A
+translation, use `--canonical-ids` or `canonical_ids=True` for a verified
+compatible target. Choose matching IDs in the artifact before signing it.
+Builders preserve the artifact bytes.
 
 The `--ise` flag is OPTIONAL — omit it to emit a v2.0 envelope without the
 ISE block (still conformant; `S-1` is not-applicable when the block is
@@ -135,8 +143,8 @@ full promotion timeline.
              │ emitted by
              ▼
 ┌──────────────────────────┐
-│  Eidolon repos           │  Layer 2 — ATLAS, SPECTRA, APIVR-Δ, IDG, FORGE,
-│  (Rynaro/{ATLAS,…})      │  VIGIL. Each emits artefacts wrapped in ECL
+│  Eidolon repos           │  Layer 2 — Locke, SPECTRA, APIVR-Δ, Orran, Ignis,
+│  (Rynaro/{Locke,…})      │  Nashu. Each emits artefacts wrapped in ECL
 │                          │  envelopes.
 └────────────┬─────────────┘
              │ orchestrated by

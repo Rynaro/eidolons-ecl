@@ -15,6 +15,8 @@
 #   --parent-id UUID|null Defaults to null.
 #   --from-version SEM    SemVer of the sending Eidolon. Default: '0.0.0'.
 #   --to-version SEM      SemVer of the receiver. Default: '0.0.0'.
+#   --canonical-ids       Both verified packages support the new wire IDs.
+#                         Otherwise emit historical IDs, even on the new graph.
 #   --kind STR            artifact.kind. Default: contract.artifacts[0].kind.
 #   --summary STR         context_delta.summary. Default: a placeholder.
 #   --tokens-used N       Default: 0.
@@ -40,6 +42,7 @@ set -u
 
 ARTIFACT=""
 CONTRACT=""
+WIRE_IDS=legacy
 PERFORMATIVE=""
 OBJECTIVE=""
 MESSAGE_ID=""
@@ -66,6 +69,7 @@ usage() {
 while [ $# -gt 0 ]; do
   case "$1" in
     --artifact)            ARTIFACT="$2"; shift 2 ;;
+    --canonical-ids)       WIRE_IDS=canonical; shift ;;
     --contract)            CONTRACT="$2"; shift 2 ;;
     --performative)        PERFORMATIVE="$2"; shift 2 ;;
     --objective)           OBJECTIVE="$2"; shift 2 ;;
@@ -101,6 +105,9 @@ if [ ! -r "$ARTIFACT" ]; then
   echo "Cannot read artifact: $ARTIFACT" >&2
   exit 1
 fi
+# shellcheck source=../../conformance/lib/identity.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../conformance/lib/identity.sh" || exit 1
+CONTRACT="$(ecl_contract_path "$CONTRACT")"
 if [ ! -r "$CONTRACT" ]; then
   echo "Cannot read contract: $CONTRACT" >&2
   exit 1
@@ -131,6 +138,8 @@ fi
 
 FROM="$(printf '%s' "$CONTRACT_JSON" | jq -r '.from')"
 TO="$(printf '%s' "$CONTRACT_JSON" | jq -r '.to')"
+FROM="$(ecl_identity "$FROM" "$WIRE_IDS")"
+TO="$(ecl_identity "$TO" "$WIRE_IDS")"
 EDGE_ORIGIN="$(printf '%s' "$CONTRACT_JSON" | jq -r '.edge_origin')"
 if [ -z "$KIND" ]; then
   KIND="$(printf '%s' "$CONTRACT_JSON" | jq -r '.artifacts[0].kind')"

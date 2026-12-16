@@ -1,0 +1,28 @@
+contract_version: "1.0"
+from: apivr
+to: ignis
+edge_origin: roster
+performatives_allowed:
+  - REQUEST
+  - CRITIQUE
+artifacts:
+  - kind: reasoning-request
+    schema_ref: ../schemas/per-eidolon/_base-profile.v1.json
+    required_sections:
+      - question
+      - context
+      - constraints
+      - candidate_answers
+    evidence_anchor_required: false
+context_delta:
+  token_budget_max: 3000
+  required_handles: []
+trust_level: standard
+notes: >
+  APIVR-Δ consults Ignis during Plan phase when ambiguity or trade-offs
+  surface. Listed in roster: apivr.handoffs.lateral contains ignis. The
+  reasoning-request profile is intentionally lightweight (base profile
+  only); FORGE methodology owns the body shape. This contract is the
+  representative shape for all consultation requests to Ignis; per-edge
+  contracts for locke→ignis, spectra→ignis, orran→ignis, nashu→ignis follow
+  the same template and are added per-PR as those edges are exercised.

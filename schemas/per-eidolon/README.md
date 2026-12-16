@@ -16,17 +16,17 @@ by each Eidolon's own repository and validated by their own toolchain.
 
 | File | Emitter | Consumer(s) | Used by contracts |
 |---|---|---|---|
-| `scout-report.v1.json` | ATLAS | SPECTRA, APIVR-Δ | atlas→spectra, atlas→apivr |
+| `scout-report.v2.json` | Locke | SPECTRA, APIVR-Δ | locke→spectra, locke→apivr |
 | `spec.v1.json` | SPECTRA | APIVR-Δ | spectra→apivr |
-| `apivr-completion-report.v1.json` | APIVR-Δ | IDG | apivr→idg |
-| `repair-failed-report.v1.json` | APIVR-Δ | VIGIL | apivr→vigil |
-| `root-cause-report.v1.json` | VIGIL | APIVR-Δ, SPECTRA, IDG | vigil→apivr, vigil→spectra, vigil→idg |
-| `reasoning-report.v1.json` | FORGE | any | *→forge / forge→* |
-| `edit-proposal.v1.json` | KUPO | SPECTRA, VIGIL, FORGE, APIVR-Δ, Vivi | kupo→spectra/vigil/forge/apivr/vivi |
-| `vivi-completion-report.v1.json` | Vivi | IDG | vivi→idg, vivi→kupo |
-| `vivi-repair-failed-report.v1.json` | Vivi | VIGIL | vivi→vigil |
+| `apivr-completion-report.v1.json` | APIVR-Δ | Orran | apivr→orran |
+| `repair-failed-report.v1.json` | APIVR-Δ | Nashu | apivr→nashu |
+| `root-cause-report.v2.json` | Nashu | APIVR-Δ, SPECTRA, Orran | nashu→apivr, nashu→spectra, nashu→orran |
+| `reasoning-report.v2.json` | Ignis | any | *→ignis / ignis→* |
+| `edit-proposal.v1.json` | KUPO | SPECTRA, Nashu, Ignis, APIVR-Δ, Vivi | kupo→spectra/nashu/ignis/apivr/vivi |
+| `vivi-completion-report.v1.json` | Vivi | Orran | vivi→orran, vivi→kupo |
+| `vivi-repair-failed-report.v1.json` | Vivi | Nashu | vivi→nashu |
 | `mission-contract.v1.json` | human, orchestrator | Gilgamesh | human→gilgamesh, orchestrator→gilgamesh |
-| `handoff-request.v1.json` | Gilgamesh | atlas, kupo, vigil, idg, forge | gilgamesh→{atlas,kupo,vigil,idg,forge} |
+| `handoff-request.v2.json` | Gilgamesh | locke, kupo, nashu, orran, ignis | gilgamesh→{locke,kupo,nashu,orran,ignis} |
 
 ## Adding a profile
 

@@ -1,0 +1,27 @@
+contract_version: "1.0"
+from: orran
+to: ignis
+edge_origin: roster
+performatives_allowed:
+  - REQUEST
+  - CRITIQUE
+artifacts:
+  - kind: reasoning-request
+    schema_ref: ../schemas/per-eidolon/_base-profile.v1.json
+    required_sections:
+      - question
+      - context
+      - constraints
+      - candidate_answers
+    evidence_anchor_required: false
+context_delta:
+  token_budget_max: 3000
+  required_handles: []
+trust_level: standard
+notes: >
+  Orran consults Ignis when a chronicle must adjudicate between conflicting
+  source artefacts — e.g. two upstream Eidolons recorded contradictory
+  decisions for the same change, or a `[DISPUTED]` marker requires
+  reasoned resolution before it can be retired. Listed in roster:
+  orran.handoffs.lateral contains ignis. Mirrors apivr-to-ignis; Ignis
+  owns the response body.

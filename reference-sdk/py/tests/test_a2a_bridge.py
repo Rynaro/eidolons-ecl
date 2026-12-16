@@ -172,11 +172,12 @@ class TestEmitAgentCard:
 
         assert card["schemaVersion"] == "1.0"
         assert isinstance(card["members"], list)
-        assert len(card["members"]) >= 6  # atlas, spectra, apivr, idg, forge, vigil
+        assert len(card["members"]) >= 6
 
         names = {m["name"] for m in card["members"]}
-        for expected_name in ("atlas", "spectra", "apivr", "idg", "forge", "vigil"):
-            assert expected_name in names, f"{expected_name!r} missing from card members"
+        assert {"ramza", "vivi", "kupo", "gilgamesh"} <= names
+        for pair in ({"atlas", "locke"}, {"idg", "orran"}, {"forge", "ignis"}, {"vigil", "nashu"}):
+            assert len(names & pair) == 1
 
 
 # ===========================================================================
@@ -441,3 +442,25 @@ class TestTranslateA2aMessage:
             f"conformance/check.sh exited {result.returncode}.\n"
             f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
         )
+
+
+def test_renamed_peer_support_and_raw_payload(tmp_path: pathlib.Path) -> None:
+    path = tmp_path / "roster.yaml"
+    path.write_text("eidolons: [{name: locke, handoffs: {lateral: [forge, ignis]}}, {name: ignis}]")
+    members = emit_agent_card(path)["members"]
+    assert members[0]["lateral_consultants"] == ["ignis"]
+    msg = {"role": "user", "parts": [{"kind": "text", "text": "atlas or locke?"}]}
+    old = translate_a2a_message(msg, target_eidolon="locke")
+    new = translate_a2a_message(msg, target_eidolon="atlas", canonical_ids=True)
+    assert old["to"]["eidolon"] == "atlas"
+    assert new["to"]["eidolon"] == "locke"
+    assert old["integrity"] == new["integrity"]
+
+
+def test_agent_card_alias_conflict(tmp_path: pathlib.Path) -> None:
+    path = tmp_path / "roster.yaml"
+    path.write_text("eidolons: [{name: locke}, {name: atlas}]")
+    assert [member["name"] for member in emit_agent_card(path)["members"]] == ["locke"]
+    path.write_text("eidolons: [{name: atlas}, {name: locke, versions: {latest: 1.2.3}}]")
+    with pytest.raises(ValueError, match="Conflicting roster declarations"):
+        emit_agent_card(path)

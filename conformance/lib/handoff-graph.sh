@@ -6,6 +6,9 @@
 # that the envelope's performative is allowed, and that the artifact
 # kind matches a contract artifact entry.
 
+# shellcheck source=identity.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/identity.sh"
+
 # yq invocation that works with both mikefarah-go and python-yq variants.
 ecl_yaml_to_json() {
   local file="$1"
@@ -42,24 +45,44 @@ with open(sys.argv[1]) as f:
   return 1
 }
 
+# Both C and D use the same normalized view. Read the graph once per check,
+# including files with nonstandard names, to catch conflicting alias policies.
+ecl_index_contracts() {
+  local f cf ct pair
+  ECL_INDEX_DIR="$1"
+  ECL_PATHS=()
+  ECL_FROM=()
+  ECL_TO=()
+  for f in "$1"/*.yaml; do
+    [ -f "$f" ] || continue
+    pair="$(ecl_yaml_to_json "$f" | jq -r '[.from // "", .to // ""] | @tsv')" || continue
+    IFS=$'\t' read -r cf ct <<< "$pair"
+    ECL_PATHS+=("$f")
+    ECL_FROM+=("$(ecl_identity "$cf")")
+    ECL_TO+=("$(ecl_identity "$ct")")
+  done
+}
+
 ecl_find_contract() {
   # Args: $1 contracts_dir, $2 from, $3 to
   # Echo: contract path or empty.
-  local contracts_dir="$1"
-  local from="$2"
-  local to="$3"
-  local f
-  for f in "$contracts_dir"/*.yaml; do
-    [ -f "$f" ] || continue
-    local cf ct
-    cf="$(ecl_yaml_to_json "$f" | jq -r '.from // ""')"
-    ct="$(ecl_yaml_to_json "$f" | jq -r '.to // ""')"
-    if [ "$cf" = "$from" ] && [ "$ct" = "$to" ]; then
-      echo "$f"
-      return 0
+  local from to i found="" policy other
+  [ "${ECL_INDEX_DIR:-}" = "$1" ] || ecl_index_contracts "$1"
+  from="$(ecl_identity "$2")"
+  to="$(ecl_identity "$3")"
+  for ((i=0; i<${#ECL_PATHS[@]}; i++)); do
+    if [ "${ECL_FROM[$i]}" = "$from" ] && [ "${ECL_TO[$i]}" = "$to" ]; then
+      if [ -n "$found" ]; then
+        policy="$(ecl_yaml_to_json "$found" | jq -cS 'del(.from, .to, .notes)')" || return 1
+        other="$(ecl_yaml_to_json "${ECL_PATHS[$i]}" | jq -cS 'del(.from, .to, .notes)')" || return 1
+        [ "$policy" = "$other" ] || return 1
+      else
+        found="${ECL_PATHS[$i]}"
+      fi
     fi
   done
-  return 1
+  [ -n "$found" ] || return 1
+  printf '%s\n' "$found"
 }
 
 ecl_check_handoff_graph() {

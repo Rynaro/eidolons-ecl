@@ -29,7 +29,7 @@ export ECL_HMAC_KEY="ecl-worked-example-apivr-vigil-${THREAD_ID}"
 APIVR_MID="$(uuidgen | tr 'A-Z' 'a-z')"
 bash "$SDK/handoff-emit.sh" \
   --artifact "$EX_DIR/repair-failed-report.md" \
-  --contract "$ECL_ROOT/contracts/apivr-to-vigil.yaml" \
+  --contract "$ECL_ROOT/contracts/apivr-to-nashu.yaml" \
   --performative ESCALATE \
   --objective "Flaky roster-fetch test; 3-failure threshold reached." \
   --from-version 3.0.5 \
@@ -47,7 +47,7 @@ bash "$SDK/handoff-emit.sh" \
 VIGIL_MID="$(uuidgen | tr 'A-Z' 'a-z')"
 bash "$SDK/handoff-emit.sh" \
   --artifact "$EX_DIR/root-cause-report.md" \
-  --contract "$ECL_ROOT/contracts/vigil-to-apivr.yaml" \
+  --contract "$ECL_ROOT/contracts/nashu-to-apivr.yaml" \
   --performative PROPOSE \
   --objective "Root-cause attribution and verified patch returned to APIVR-Δ." \
   --from-version 1.0.3 \
@@ -84,7 +84,7 @@ EOF
 ACK_MID="$(uuidgen | tr 'A-Z' 'a-z')"
 bash "$SDK/handoff-emit.sh" \
   --artifact "$ACK_PATH" \
-  --contract "$ECL_ROOT/contracts/apivr-to-vigil.yaml" \
+  --contract "$ECL_ROOT/contracts/apivr-to-nashu.yaml" \
   --performative ACKNOWLEDGE \
   --objective "Patch applied and verified; closing escalation thread." \
   --from-version 3.0.5 \

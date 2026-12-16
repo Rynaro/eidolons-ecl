@@ -8,7 +8,7 @@ performatives_allowed:
   - ESCALATE
 artifacts:
   - kind: handoff-request
-    schema_ref: ../schemas/per-eidolon/handoff-request.v1.json
+    schema_ref: ../schemas/per-eidolon/handoff-request.v2.json
     evidence_anchor_required: false
 context_delta:
   token_budget_max: 3000

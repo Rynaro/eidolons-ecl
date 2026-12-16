@@ -24,8 +24,8 @@ notes: >
   surfaced after planning), CRITIQUE a prior implementation report or a
   proposed plan during the Plan phase, REFUSE a proposed artefact,
   ACKNOWLEDGE a completion report to close a pause-on gate, or ESCALATE
-  a blocker (e.g. "this should route to VIGIL"). Human originators MUST
-  NOT emit PROPOSE, DECIDE, DELEGATE, or RESUME — see human-to-atlas.yaml
+  a blocker (e.g. "this should route to Nashu"). Human originators MUST
+  NOT emit PROPOSE, DECIDE, DELEGATE, or RESUME — see human-to-locke.yaml
   for per-performative rationale (Junction spec §5.7). Authored to
   support Junction's F-HUMAN-EDGE; additive to ECL v1.0 with no
   spec-version bump.
