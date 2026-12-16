@@ -43,20 +43,20 @@ def _contract_validator() -> Draft202012Validator:
 GILGAMESH_CONTRACTS = [
     "human-to-gilgamesh.yaml",
     "orchestrator-to-gilgamesh.yaml",
-    "gilgamesh-to-atlas.yaml",
+    "gilgamesh-to-locke.yaml",
     "gilgamesh-to-kupo.yaml",
-    "gilgamesh-to-vigil.yaml",
-    "gilgamesh-to-idg.yaml",
-    "gilgamesh-to-forge.yaml",
-    "forge-to-gilgamesh.yaml",
+    "gilgamesh-to-nashu.yaml",
+    "gilgamesh-to-orran.yaml",
+    "gilgamesh-to-ignis.yaml",
+    "ignis-to-gilgamesh.yaml",
 ]
 
 EMITTED_REQUEST_CONTRACTS = [
-    "gilgamesh-to-atlas.yaml",
+    "gilgamesh-to-locke.yaml",
     "gilgamesh-to-kupo.yaml",
-    "gilgamesh-to-vigil.yaml",
-    "gilgamesh-to-idg.yaml",
-    "gilgamesh-to-forge.yaml",
+    "gilgamesh-to-nashu.yaml",
+    "gilgamesh-to-orran.yaml",
+    "gilgamesh-to-ignis.yaml",
 ]
 
 
@@ -87,3 +87,31 @@ def test_edge_origin_enum_is_additive() -> None:
     schema = json.loads((_SCHEMAS_DIR / "handoff-contract.v1.json").read_text(encoding="utf-8"))
     enum = schema["properties"]["edge_origin"]["enum"]
     assert set(enum) == {"roster", "composition", "implicit", "emitted-request"}
+
+
+def test_renamed_graph_has_one_canonical_file_per_edge() -> None:
+    edges = list(_CONTRACTS_DIR.glob("*.yaml"))
+    assert len(edges) == 62
+    validator = _contract_validator()
+    for path in edges:
+        contract = yaml.safe_load(path.read_text())
+        assert path.stem == f"{contract['from']}-to-{contract['to']}"
+        assert {contract["from"], contract["to"]}.isdisjoint({"atlas", "forge", "idg", "vigil"})
+        for artifact in contract["artifacts"]:
+            assert (path.parent / artifact["schema_ref"]).is_file()
+        validator.validate(contract)
+
+
+def test_renamed_profiles_preserve_actor_scope() -> None:
+    cases = [("scout-report", "atlas", "locke"), ("root-cause-report", "vigil", "nashu"),
+             ("reasoning-report", "forge", "ignis")]
+    for kind, previous, current in cases:
+        path = _SCHEMAS_DIR / "per-eidolon" / f"{kind}.v2.json"
+        schema = json.loads(path.read_text())
+        sender = schema["allOf"][1]["properties"]["eidolon"]
+        assert set(sender["enum"]) == {previous, current}
+    path = _SCHEMAS_DIR / "per-eidolon" / "handoff-request.v2.json"
+    specialist = json.loads(path.read_text())["allOf"][1]["properties"]["suggested_specialist"]
+    assert set(specialist["enum"]) == {
+        "atlas", "idg", "forge", "vigil", "locke", "orran", "ignis", "nashu", "kupo"
+    }

@@ -24,7 +24,7 @@ THREAD_ID="$(uuidgen | tr 'A-Z' 'a-z')"
 ATLAS_MID="$(uuidgen | tr 'A-Z' 'a-z')"
 bash "$SDK/handoff-emit.sh" \
   --artifact "$EX_DIR/scout-report.md" \
-  --contract "$ECL_ROOT/contracts/atlas-to-spectra.yaml" \
+  --contract "$ECL_ROOT/contracts/locke-to-spectra.yaml" \
   --performative PROPOSE \
   --objective "Hand off scout-report for install.sh dead-code cleanup spec authoring." \
   --from-version 1.4.2 \
@@ -57,7 +57,7 @@ bash "$SDK/handoff-emit.sh" \
 APIVR_MID="$(uuidgen | tr 'A-Z' 'a-z')"
 bash "$SDK/handoff-emit.sh" \
   --artifact "$EX_DIR/apivr-completion-report.md" \
-  --contract "$ECL_ROOT/contracts/apivr-to-idg.yaml" \
+  --contract "$ECL_ROOT/contracts/apivr-to-orran.yaml" \
   --performative PROPOSE \
   --objective "Hand off completion report for chronicling." \
   --from-version 3.0.5 \

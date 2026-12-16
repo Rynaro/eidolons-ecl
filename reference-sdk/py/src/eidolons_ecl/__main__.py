@@ -88,7 +88,7 @@ def cmd_a2a_translate(args: argparse.Namespace) -> int:
         print(f"a2a message file not found: {msg_path}", file=sys.stderr)
         return 1
     msg = json.loads(msg_path.read_text(encoding="utf-8"))
-    envelope = translate_a2a_message(msg, target_eidolon=args.to)
+    envelope = translate_a2a_message(msg, target_eidolon=args.to, canonical_ids=args.canonical_ids)
     rendered = json.dumps(envelope, sort_keys=True, indent=2)
     if args.out:
         Path(args.out).write_text(rendered + "\n", encoding="utf-8")
@@ -151,8 +151,9 @@ def main(argv: list[str] | None = None) -> int:
     # a2a-translate — S2.4 (Phase 2.B)
     tr_p = sub.add_parser("a2a-translate", help="translate inbound A2A Message to ECL envelope")
     tr_p.add_argument("--message", required=True)
-    tr_p.add_argument("--to", required=True, help="target eidolon slug (e.g. atlas)")
+    tr_p.add_argument("--to", required=True, help="target eidolon slug (e.g. locke)")
     tr_p.add_argument("--out")
+    tr_p.add_argument("--canonical-ids", action="store_true", help="target supports renamed IDs")
     tr_p.set_defaults(func=cmd_a2a_translate)
 
     # compose-gen — S2.5

@@ -35,6 +35,8 @@ import hashlib
 import uuid
 from typing import Any
 
+from .identity import wire_id
+
 # ---------------------------------------------------------------------------
 # Role → performative mapping (per S2.4 spec)
 # ---------------------------------------------------------------------------
@@ -93,6 +95,7 @@ def translate_a2a_message(
     *,
     target_eidolon: str,
     target_version: str = "n/a",
+    canonical_ids: bool = False,
 ) -> dict[str, object]:
     """Translate an inbound A2A Message to a conformant ECL v1.0 envelope.
 
@@ -105,6 +108,8 @@ def translate_a2a_message(
         - ``metadata`` (optional): arbitrary dict of string values
     target_eidolon:
         Slug of the destination Eidolon (e.g. ``"atlas"``).
+    canonical_ids:
+        Use the new names only if the verified target release supports them.
     target_version:
         Version string of the destination Eidolon.  Defaults to ``"n/a"``.
 
@@ -220,7 +225,7 @@ def translate_a2a_message(
         "performative": performative,
         "thread_id": thread_id,
         "to": {
-            "eidolon": target_eidolon,
+            "eidolon": wire_id(target_eidolon, canonical_ids=canonical_ids),
             "version": target_version,
         },
         "trace": {

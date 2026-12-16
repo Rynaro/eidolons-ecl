@@ -1,0 +1,27 @@
+contract_version: "1.0"
+from: ignis
+to: locke
+edge_origin: roster
+performatives_allowed:
+  - PROPOSE
+  - INFORM
+  - CRITIQUE
+artifacts:
+  - kind: reasoning-report
+    schema_ref: ../schemas/per-eidolon/reasoning-report.v2.json
+    required_sections:
+      - decision
+      - hypotheses_summary
+      - reversal_conditions
+      - alternatives_considered
+    evidence_anchor_required: false
+context_delta:
+  token_budget_max: 3000
+  required_handles: []
+trust_level: standard
+notes: >
+  Ignis returns a reasoning report to Locke in response to locke→ignis
+  consultation. Listed in roster: ignis.handoffs.lateral contains locke.
+  CRITIQUE is reserved for the REFORGE case where Ignis reframes the
+  question rather than answering it (e.g. when the structural choice
+  Locke surfaced cannot be decided without a missing hand-off target).

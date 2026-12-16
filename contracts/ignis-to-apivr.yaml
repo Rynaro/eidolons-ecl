@@ -1,0 +1,29 @@
+contract_version: "1.0"
+from: ignis
+to: apivr
+edge_origin: roster
+performatives_allowed:
+  - PROPOSE
+  - INFORM
+  - CRITIQUE
+artifacts:
+  - kind: reasoning-report
+    schema_ref: ../schemas/per-eidolon/reasoning-report.v2.json
+    required_sections:
+      - decision
+      - hypotheses_summary
+      - reversal_conditions
+      - alternatives_considered
+    evidence_anchor_required: false
+context_delta:
+  token_budget_max: 3000
+  required_handles: []
+trust_level: standard
+notes: >
+  Ignis returns the reasoning report to the requesting Eidolon. Listed in
+  roster: ignis.handoffs.lateral contains apivr. CRITIQUE is reserved for
+  the case where Ignis deliberately reframes the question rather than
+  answering it (REFORGE pass). This contract is the representative shape
+  for all Ignis consultation reports; per-edge contracts ignis→locke,
+  ignis→spectra, ignis→orran, ignis→nashu follow the same template and are
+  added per-PR as those edges are exercised.

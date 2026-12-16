@@ -14,36 +14,36 @@ canonical pipeline:
 
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
-| `atlas-to-spectra.yaml` | atlas | spectra | roster | scout-report |
-| `atlas-to-apivr.yaml` | atlas | apivr | roster | scout-report |
+| `locke-to-spectra.yaml` | locke | spectra | roster | scout-report |
+| `locke-to-apivr.yaml` | locke | apivr | roster | scout-report |
 | `spectra-to-apivr.yaml` | spectra | apivr | roster | spec |
-| `apivr-to-idg.yaml` | apivr | idg | roster | apivr-completion-report |
-| `apivr-to-vigil.yaml` | apivr | vigil | roster | repair-failed-report |
-| `vigil-to-apivr.yaml` | vigil | apivr | roster | root-cause-report |
-| `vigil-to-spectra.yaml` | vigil | spectra | roster | root-cause-report |
-| `vigil-to-idg.yaml` | vigil | idg | roster | root-cause-report |
-| `apivr-to-forge.yaml` | apivr | forge | roster | reasoning-request |
-| `forge-to-apivr.yaml` | forge | apivr | roster | reasoning-report |
+| `apivr-to-orran.yaml` | apivr | orran | roster | apivr-completion-report |
+| `apivr-to-nashu.yaml` | apivr | nashu | roster | repair-failed-report |
+| `nashu-to-apivr.yaml` | nashu | apivr | roster | root-cause-report |
+| `nashu-to-spectra.yaml` | nashu | spectra | roster | root-cause-report |
+| `nashu-to-orran.yaml` | nashu | orran | roster | root-cause-report |
+| `apivr-to-ignis.yaml` | apivr | ignis | roster | reasoning-request |
+| `ignis-to-apivr.yaml` | ignis | apivr | roster | reasoning-report |
 
 ## Edges enumerated in v1.0.1
 
-Lateral consultation edges between FORGE and every other Eidolon —
-unblocks the FORGE adoption in the Eidolons nexus by enumerating each
-edge separately rather than relying on the apivr-to-forge / forge-to-apivr
+Lateral consultation edges between Ignis and every other Eidolon —
+unblocks the Ignis adoption in the Eidolons nexus by enumerating each
+edge separately rather than relying on the apivr-to-ignis / ignis-to-apivr
 representative shapes. Body shape mirrors the templates noted below; the
 bespoke `notes:` field on each file documents the edge-specific
 consultation trigger.
 
 | File | From | To | Edge origin | Template |
 |---|---|---|---|---|
-| `atlas-to-forge.yaml`    | atlas    | forge | roster | apivr-to-forge.yaml |
-| `spectra-to-forge.yaml`  | spectra  | forge | roster | apivr-to-forge.yaml |
-| `idg-to-forge.yaml`      | idg      | forge | roster | apivr-to-forge.yaml |
-| `vigil-to-forge.yaml`    | vigil    | forge | roster | apivr-to-forge.yaml |
-| `forge-to-atlas.yaml`    | forge    | atlas | roster | forge-to-apivr.yaml |
-| `forge-to-spectra.yaml`  | forge    | spectra | roster | forge-to-apivr.yaml |
-| `forge-to-idg.yaml`      | forge    | idg | roster | forge-to-apivr.yaml |
-| `forge-to-vigil.yaml`    | forge    | vigil | roster | forge-to-apivr.yaml |
+| `locke-to-ignis.yaml`    | locke    | ignis | roster | apivr-to-ignis.yaml |
+| `spectra-to-ignis.yaml`  | spectra  | ignis | roster | apivr-to-ignis.yaml |
+| `orran-to-ignis.yaml`      | orran      | ignis | roster | apivr-to-ignis.yaml |
+| `nashu-to-ignis.yaml`    | nashu    | ignis | roster | apivr-to-ignis.yaml |
+| `ignis-to-locke.yaml`    | ignis    | locke | roster | ignis-to-apivr.yaml |
+| `ignis-to-spectra.yaml`  | ignis    | spectra | roster | ignis-to-apivr.yaml |
+| `ignis-to-orran.yaml`      | ignis    | orran | roster | ignis-to-apivr.yaml |
+| `ignis-to-nashu.yaml`    | ignis    | nashu | roster | ignis-to-apivr.yaml |
 
 ## Human-origin edges (additive)
 
@@ -53,12 +53,12 @@ spec §5.7); additive YAML, no ECL spec-version bump.
 
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
-| `human-to-atlas.yaml`   | human | atlas   | roster | prompt |
+| `human-to-locke.yaml`   | human | locke   | roster | prompt |
 | `human-to-spectra.yaml` | human | spectra | roster | prompt |
 | `human-to-apivr.yaml`   | human | apivr   | roster | prompt |
-| `human-to-idg.yaml`     | human | idg     | roster | prompt |
-| `human-to-forge.yaml`   | human | forge   | roster | prompt |
-| `human-to-vigil.yaml`   | human | vigil   | roster | prompt |
+| `human-to-orran.yaml`     | human | orran     | roster | prompt |
+| `human-to-ignis.yaml`   | human | ignis   | roster | prompt |
+| `human-to-nashu.yaml`   | human | nashu   | roster | prompt |
 
 Allowed human-origin performatives: `REQUEST`, `INFORM`, `CRITIQUE`,
 `REFUSE`, `ACKNOWLEDGE`, `ESCALATE`. Forbidden (enforced by absence
@@ -77,16 +77,16 @@ tree and never routes work onward.
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
 | `spectra-to-kupo.yaml` | spectra | kupo | roster | spec |
-| `vigil-to-kupo.yaml` | vigil | kupo | roster | root-cause-report |
-| `forge-to-kupo.yaml` | forge | kupo | roster | reasoning-report |
+| `nashu-to-kupo.yaml` | nashu | kupo | roster | root-cause-report |
+| `ignis-to-kupo.yaml` | ignis | kupo | roster | reasoning-report |
 | `apivr-to-kupo.yaml` | apivr | kupo | roster | apivr-completion-report |
-| `atlas-to-kupo.yaml` | atlas | kupo | roster | scout-report |
+| `locke-to-kupo.yaml` | locke | kupo | roster | scout-report |
 | `human-to-kupo.yaml` | human | kupo | implicit | prompt |
 | `kupo-to-spectra.yaml` | kupo | spectra | roster | edit-proposal |
-| `kupo-to-vigil.yaml` | kupo | vigil | roster | edit-proposal |
-| `kupo-to-forge.yaml` | kupo | forge | roster | edit-proposal |
+| `kupo-to-nashu.yaml` | kupo | nashu | roster | edit-proposal |
+| `kupo-to-ignis.yaml` | kupo | ignis | roster | edit-proposal |
 | `kupo-to-apivr.yaml` | kupo | apivr | roster | edit-proposal |
-| `kupo-to-atlas.yaml` | kupo | atlas | roster | edit-proposal (INFORM/ESCALATE only — no PROPOSE to a read-only scout) |
+| `kupo-to-locke.yaml` | kupo | locke | roster | edit-proposal (INFORM/ESCALATE only — no PROPOSE to a read-only scout) |
 
 Inbound edges allow `DELEGATE, INFORM, ACKNOWLEDGE`; outbound allow `PROPOSE,
 INFORM, ESCALATE, REFUSE, ACKNOWLEDGE, RESUME` (Kupo never emits `DELEGATE,
@@ -106,10 +106,10 @@ executor release above.
 
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
-| `atlas-to-vivi.yaml`   | atlas   | vivi | roster | scout-report |
+| `locke-to-vivi.yaml`   | locke   | vivi | roster | scout-report |
 | `spectra-to-vivi.yaml` | spectra | vivi | roster | spec |
-| `forge-to-vivi.yaml`   | forge   | vivi | roster | reasoning-report |
-| `vigil-to-vivi.yaml`   | vigil   | vivi | roster | root-cause-report |
+| `ignis-to-vivi.yaml`   | ignis   | vivi | roster | reasoning-report |
+| `nashu-to-vivi.yaml`   | nashu   | vivi | roster | root-cause-report |
 | `human-to-vivi.yaml`   | human   | vivi | roster | prompt |
 | `kupo-to-vivi.yaml`    | kupo    | vivi | roster | edit-proposal |
 
@@ -117,9 +117,9 @@ executor release above.
 
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
-| `vivi-to-idg.yaml`   | vivi | idg   | roster | vivi-completion-report |
-| `vivi-to-forge.yaml` | vivi | forge | roster | reasoning-request |
-| `vivi-to-vigil.yaml` | vivi | vigil | roster | repair-failed-report |
+| `vivi-to-orran.yaml`   | vivi | orran   | roster | vivi-completion-report |
+| `vivi-to-ignis.yaml` | vivi | ignis | roster | reasoning-request |
+| `vivi-to-nashu.yaml` | vivi | nashu | roster | repair-failed-report |
 | `vivi-to-kupo.yaml`  | vivi | kupo  | roster | vivi-completion-report (delegation context) |
 
 New per-Eidolon profiles added for this batch:
@@ -155,11 +155,11 @@ AC-F05 of ESL change `generalist-eidolon`).
 
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
-| `gilgamesh-to-atlas.yaml` | gilgamesh | atlas | emitted-request | handoff-request |
+| `gilgamesh-to-locke.yaml` | gilgamesh | locke | emitted-request | handoff-request |
 | `gilgamesh-to-kupo.yaml`  | gilgamesh | kupo  | emitted-request | handoff-request |
-| `gilgamesh-to-vigil.yaml` | gilgamesh | vigil | emitted-request | handoff-request |
-| `gilgamesh-to-idg.yaml`   | gilgamesh | idg   | emitted-request | handoff-request |
-| `gilgamesh-to-forge.yaml` | gilgamesh | forge | emitted-request | handoff-request |
+| `gilgamesh-to-nashu.yaml` | gilgamesh | nashu | emitted-request | handoff-request |
+| `gilgamesh-to-orran.yaml`   | gilgamesh | orran   | emitted-request | handoff-request |
+| `gilgamesh-to-ignis.yaml` | gilgamesh | ignis | emitted-request | handoff-request |
 
 **Resolved (v2.2):** `emitted-request` is now the fourth member of the
 `edge_origin` enum — additive and backward compatible, the three original
@@ -182,25 +182,25 @@ amending around it. All eight Gilgamesh contracts — including the five
 `handoff-contract.v1.json` (locked in by
 `reference-sdk/py/tests/test_contract_schema.py`), in addition to already
 passing the conformance checker's handoff-graph gates (`C-1`..`C-4` —
-verified against a synthetic `gilgamesh→atlas` envelope) and `compose-gen`.
+verified against a synthetic `gilgamesh→locke` envelope) and `compose-gen`.
 
 ### Lateral (1)
 
 | File | From | To | Edge origin | Primary artefact |
 |---|---|---|---|---|
-| `forge-to-gilgamesh.yaml` | forge | gilgamesh | roster | reasoning-report |
+| `ignis-to-gilgamesh.yaml` | ignis | gilgamesh | roster | reasoning-report |
 
-The reverse of `gilgamesh-to-forge.yaml`: once the orchestrator routes a
-Gilgamesh sub-decision request to FORGE, FORGE's verdict returns directly
+The reverse of `gilgamesh-to-ignis.yaml`: once the orchestrator routes a
+Gilgamesh sub-decision request to Ignis, Ignis's verdict returns directly
 and laterally to the running mission (roster: `gilgamesh.handoffs.lateral`
-contains `forge`). Mirrors `forge-to-apivr.yaml` / `forge-to-vigil.yaml`.
+contains `ignis`). Mirrors `ignis-to-apivr.yaml` / `ignis-to-nashu.yaml`.
 
 New per-Eidolon profiles added for this batch:
 - `schemas/per-eidolon/mission-contract.v1.json` — inbound typed mission
   assignment; `eidolon` enum `[human, orchestrator]`; fields `{objective,
   scope{paths,mode}, deliverables, evidence_required, stop_conditions,
   authority{read,write,exec,network,secrets,deploy}}`.
-- `schemas/per-eidolon/handoff-request.v1.json` — outbound PROPOSE-upward
+- `schemas/per-eidolon/handoff-request.v2.json` — outbound PROPOSE-upward
   artifact; pins `eidolon: gilgamesh`; fields `{objective, scope{paths,mode},
   deliverables, evidence_required, stop_conditions, suggested_specialist,
   evidence_of_boundary}`.
@@ -212,9 +212,9 @@ these edges fails conformance until a contract lands.
 
 | Pending file | From | To | Template |
 |---|---|---|---|
-| `atlas-to-vigil.yaml`    | atlas    | vigil | apivr-to-vigil.yaml (failure-description kind, not escalation) |
-| `spectra-to-vigil.yaml`  | spectra  | vigil | apivr-to-vigil.yaml |
-| `idg-to-vigil.yaml`      | idg      | vigil | apivr-to-vigil.yaml |
+| `locke-to-nashu.yaml`    | locke    | nashu | apivr-to-nashu.yaml (failure-description kind, not escalation) |
+| `spectra-to-nashu.yaml`  | spectra  | nashu | apivr-to-nashu.yaml |
+| `orran-to-nashu.yaml`      | orran      | nashu | apivr-to-nashu.yaml |
 
 A consumer that needs one of these edges before its dedicated contract
 lands MAY copy the named template, change `from`/`to`, and submit a PR.

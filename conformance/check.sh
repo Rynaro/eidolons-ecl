@@ -207,6 +207,7 @@ fi
 
 # -- run checks per envelope ---------------------------------------------- #
 
+ecl_index_contracts "$CONTRACTS_DIR"
 i=0
 n_env=${#ENVELOPES[@]}
 while [ "$i" -lt "$n_env" ]; do

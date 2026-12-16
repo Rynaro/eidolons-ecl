@@ -688,3 +688,21 @@ describe("envelopeBuild — environment defaults", () => {
     }
   });
 });
+
+it("maps legacy contract basenames while retaining the selected wire identity", async () => {
+  fs.writeFileSync(
+    path.join(tmpDir, "locke-to-ignis.yaml"),
+    MINIMAL_CONTRACT_YAML.replace("atlas", "locke").replace("spectra", "ignis")
+  );
+  const opts = {
+    artifact: artifactPath,
+    contract: path.join(tmpDir, "atlas-to-forge.yaml"),
+    performative: "REQUEST" as const,
+    objective: "Compare alternatives.",
+  };
+  const legacy = await envelopeBuild(opts);
+  const current = await envelopeBuild({ ...opts, canonicalIds: true });
+  expect([legacy.from.eidolon, legacy.to.eidolon]).toEqual(["atlas", "forge"]);
+  expect([current.from.eidolon, current.to.eidolon]).toEqual(["locke", "ignis"]);
+  expect(current.integrity.value).toEqual(legacy.integrity.value);
+});

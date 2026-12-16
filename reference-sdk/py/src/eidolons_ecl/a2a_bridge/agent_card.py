@@ -23,6 +23,8 @@ from typing import Any
 
 import yaml  # type: ignore[import-untyped]
 
+from .identity import CURRENT
+
 # A2A Agent Card schema version this module targets.  Stable baseline that
 # matches the spec as of 2026-05-12; bump if the upstream schema changes in a
 # breaking way and we adopt the new shape.
@@ -41,7 +43,7 @@ def _parse_roster(roster_path: pathlib.Path) -> dict[str, Any]:
     return raw
 
 
-def _member_card(entry: dict[str, Any]) -> dict[str, object]:
+def _member_card(entry: dict[str, Any], names: dict[str, str]) -> dict[str, object]:
     """Convert one roster entry into an A2A member descriptor."""
     name: str = str(entry.get("name", ""))
     display_name: str = str(entry.get("display_name") or name)
@@ -61,14 +63,22 @@ def _member_card(entry: dict[str, Any]) -> dict[str, object]:
     downstream: list[Any] = handoffs.get("downstream") or []
     lateral: list[Any] = handoffs.get("lateral") or []
 
+    def targets(raw: list[Any]) -> list[str]:
+        # Use the name actually declared by this roster, even for old installs.
+        targets_by_id: dict[str, str] = {}
+        for target in map(str, raw):
+            key = CURRENT.get(target, target)
+            targets_by_id.setdefault(key, names.get(key, target))
+        return list(targets_by_id.values())
+
     skills: list[dict[str, str]] = [
-        {"description": f"Hand off to {dst}", "name": str(dst)} for dst in downstream
+        {"description": f"Hand off to {dst}", "name": str(dst)} for dst in targets(downstream)
     ]
 
     return {
         "capability_class": capability_class,
         "description": description,
-        "lateral_consultants": [str(x) for x in lateral],
+        "lateral_consultants": targets(lateral),
         "methodology_cycle": cycle,
         "name": name,
         "skills": skills,
@@ -114,7 +124,21 @@ def emit_agent_card(
     roster = _parse_roster(roster_path)
     eidolons: list[Any] = roster.get("eidolons") or []
 
-    members: list[dict[str, object]] = [_member_card(e) for e in eidolons if isinstance(e, dict)]
+    entries: dict[str, dict[str, Any]] = {}
+    names: dict[str, str] = {}
+    for entry in eidolons:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name", ""))
+        key = CURRENT.get(name, name)
+        if key in entries:
+            if {**entries[key], "name": name} != entry:
+                raise ValueError(f"Conflicting roster declarations for {key}")
+            if name != key:
+                continue
+        entries[key] = entry
+        names[key] = name
+    members = [_member_card(e, names) for e in entries.values()]
 
     return {
         "description": (

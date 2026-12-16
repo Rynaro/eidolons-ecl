@@ -215,3 +215,42 @@ setup() {
   run bash "$CHECK" /this/path/does/not/exist
   [ "$status" -eq 1 ]
 }
+
+@test "same contract and limits for mixed sender and recipient spellings" {
+  source "$REPO_ROOT/conformance/lib/handoff-graph.sh"
+  mkdir "$BATS_TEST_TMPDIR/contracts"
+  cp "$REPO_ROOT/contracts/locke-to-ignis.yaml" "$BATS_TEST_TMPDIR/contracts/"
+  for sender in atlas locke; do
+    for receiver in forge ignis; do
+      run ecl_find_contract "$BATS_TEST_TMPDIR/contracts" "$sender" "$receiver"
+      [ "$output" = "$BATS_TEST_TMPDIR/contracts/locke-to-ignis.yaml" ]
+    done
+  done
+  run ecl_find_contract "$BATS_TEST_TMPDIR/contracts" locke reasoner
+  [ "$status" -eq 1 ]
+}
+
+@test "equivalent aliases share one edge, conflicting budgets fail closed" {
+  source "$REPO_ROOT/conformance/lib/handoff-graph.sh"
+  graph="$BATS_TEST_TMPDIR/contracts"
+  mkdir "$graph"
+  cp "$REPO_ROOT/contracts/locke-to-ignis.yaml" "$graph/"
+  sed 's/^from: locke$/from: atlas/' "$graph/locke-to-ignis.yaml" > "$graph/other.yaml"
+  run ecl_find_contract "$graph" atlas ignis
+  [ "$status" -eq 0 ]
+  sed 's/token_budget_max: .*/token_budget_max: 1/' "$graph/other.yaml" > "$graph/conflict.yaml"
+  run ecl_find_contract "$graph" locke forge
+  [ "$status" -eq 1 ]
+}
+
+@test "old paths resolve, canonical emission is explicit, signed bytes stay unchanged" {
+  printf 'atlas and locke in raw text\n' > "$BATS_TEST_TMPDIR/report.md"
+  build=(bash "$REPO_ROOT/reference-sdk/bash/envelope-build.sh"
+    --contract "$REPO_ROOT/contracts/atlas-to-forge.yaml" --artifact "$BATS_TEST_TMPDIR/report.md"
+    --performative REQUEST --objective "Compare choices")
+  legacy="$("${build[@]}")"
+  current="$("${build[@]}" --canonical-ids)"
+  [ "$(jq -r '.from.eidolon, .to.eidolon' <<< "$legacy")" = $'atlas\nforge' ]
+  [ "$(jq -r '.from.eidolon, .to.eidolon' <<< "$current")" = $'locke\nignis' ]
+  [ "$(jq -r '.integrity.value' <<< "$current")" = "$(jq -r '.integrity.value' <<< "$legacy")" ]
+}
